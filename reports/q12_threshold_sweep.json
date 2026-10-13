@@ -1,0 +1,39 @@
+{
+  "device": "cpu",
+  "train_images": 9115,
+  "validation_images": 2278,
+  "metrics": {
+    "0.3": {
+      "foreground_dice": 0.06271436425597848,
+      "false_positive_score": 0.8312095156799889,
+      "empty_accuracy": 0.8099582898852972,
+      "naive_mean_dice": 0.6918688196365901,
+      "official_score": 0.2911377871037124,
+      "mean_predicted_pixels_per_pair": 22552.258669885865
+    },
+    "0.5": {
+      "foreground_dice": 0.03902735632236186,
+      "false_positive_score": 0.9944579136185154,
+      "empty_accuracy": 0.8288581856100105,
+      "naive_mean_dice": 0.7040385637735075,
+      "official_score": 0.30909655071035746,
+      "mean_predicted_pixels_per_pair": 886.242866549605
+    },
+    "0.7": {
+      "foreground_dice": 0.0,
+      "false_positive_score": 1.0,
+      "empty_accuracy": 1.0,
+      "naive_mean_dice": 0.8419666374012291,
+      "official_score": 0.30000000000000004,
+      "mean_predicted_pixels_per_pair": 0.0
+    },
+    "0.9": {
+      "foreground_dice": 0.0,
+      "false_positive_score": 1.0,
+      "empty_accuracy": 1.0,
+      "naive_mean_dice": 0.8419666374012291,
+      "official_score": 0.30000000000000004,
+      "mean_predicted_pixels_per_pair": 0.0
+    }
+  }
+}
