@@ -1,0 +1,205 @@
+{
+  "metadata": {
+    "seed": 42,
+    "split_hash": "321f6fed005353bb5531211ac6ca4257ac5df5ae91026ea67874146c5c0a8291",
+    "device": "cuda",
+    "torch_version": "2.11.0+cu130",
+    "smp_version": "0.5.0",
+    "python_version": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "subset_images": 1200,
+    "train_images": 960,
+    "validation_images": 240,
+    "batch_size": 16,
+    "epochs": 6,
+    "learning_rate": 0.0003,
+    "weight_decay": 0.01,
+    "loss": "0.5 * BCEWithLogits + 0.5 * global Soft Dice",
+    "input": "grayscale float32 [0,1], native 128x800",
+    "threshold": 0.5,
+    "model": "SMP U-Net, ResNet-34 encoder, randomly initialized"
+  },
+  "run_name": "Q8_resnet34_unet_warmup_cosine",
+  "seed": 42,
+  "use_scheduler": true,
+  "use_sampler": false,
+  "best_epoch": 5,
+  "best_metrics": {
+    "foreground_dice": 0.19617031388677178,
+    "false_positive_score": 0.983812766886646,
+    "empty_accuracy": 0.7714285714285715,
+    "official_score": 0.4112246302409266,
+    "empty_false_alarm_rate": 0.22857142857142854,
+    "predicted_positive_pixels_per_class": {
+      "defect_a": 0,
+      "defect_b": 0,
+      "defect_c": 2042103,
+      "defect_d": 326963
+    },
+    "positive_gt_pairs_per_class": {
+      "defect_a": 22,
+      "defect_b": 9,
+      "defect_c": 87,
+      "defect_d": 37
+    }
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_online_loss": 0.7227979828914006,
+      "train_eval_loss": 0.637340384721756,
+      "val_eval_loss": 0.6367788155873616,
+      "generalization_gap": 0.000561569134394424,
+      "learning_rate_last_step": 0.0003,
+      "foreground_dice": 0.00895122603918899,
+      "false_positive_score": 0.9925623908190994,
+      "empty_accuracy": 0.007453416149068323,
+      "official_score": 0.205523678006159,
+      "empty_false_alarm_rate": 0.9925465838509316,
+      "predicted_positive_pixels_per_class": {
+        "defect_a": 375401,
+        "defect_b": 148543,
+        "defect_c": 23292,
+        "defect_d": 130695
+      },
+      "positive_gt_pairs_per_class": {
+        "defect_a": 22,
+        "defect_b": 9,
+        "defect_c": 87,
+        "defect_d": 37
+      }
+    },
+    {
+      "epoch": 2,
+      "train_online_loss": 0.5994620859622956,
+      "train_eval_loss": 0.5824078937371572,
+      "val_eval_loss": 0.579303769270579,
+      "generalization_gap": 0.003104124466578151,
+      "learning_rate_last_step": 0.0002851453301853628,
+      "foreground_dice": 0.015600385123274043,
+      "false_positive_score": 0.9967637203998447,
+      "empty_accuracy": 0.3391304347826087,
+      "official_score": 0.24418605714452166,
+      "empty_false_alarm_rate": 0.6608695652173913,
+      "predicted_positive_pixels_per_class": {
+        "defect_a": 1095,
+        "defect_b": 17154,
+        "defect_c": 3624,
+        "defect_d": 268917
+      },
+      "positive_gt_pairs_per_class": {
+        "defect_a": 22,
+        "defect_b": 9,
+        "defect_c": 87,
+        "defect_d": 37
+      }
+    },
+    {
+      "epoch": 3,
+      "train_online_loss": 0.5510396669308345,
+      "train_eval_loss": 0.5366507738828659,
+      "val_eval_loss": 0.5402901768684387,
+      "generalization_gap": 0.0036394029855728594,
+      "learning_rate_last_step": 0.00024352347027881003,
+      "foreground_dice": 0.06606167116668935,
+      "false_positive_score": 0.9929369904891304,
+      "empty_accuracy": 0.7925465838509317,
+      "official_score": 0.3240852262996018,
+      "empty_false_alarm_rate": 0.20745341614906831,
+      "predicted_positive_pixels_per_class": {
+        "defect_a": 96,
+        "defect_b": 4,
+        "defect_c": 841843,
+        "defect_d": 13528
+      },
+      "positive_gt_pairs_per_class": {
+        "defect_a": 22,
+        "defect_b": 9,
+        "defect_c": 87,
+        "defect_d": 37
+      }
+    },
+    {
+      "epoch": 4,
+      "train_online_loss": 0.5278738995393117,
+      "train_eval_loss": 0.5459954222043355,
+      "val_eval_loss": 0.5504252990086873,
+      "generalization_gap": 0.004429876804351807,
+      "learning_rate_last_step": 0.00018337814009344714,
+      "foreground_dice": 0.10631772485687327,
+      "false_positive_score": 0.9618509074145962,
+      "empty_accuracy": 0.8136645962732919,
+      "official_score": 0.34815904851005974,
+      "empty_false_alarm_rate": 0.1863354037267081,
+      "predicted_positive_pixels_per_class": {
+        "defect_a": 0,
+        "defect_b": 0,
+        "defect_c": 4806835,
+        "defect_d": 17390
+      },
+      "positive_gt_pairs_per_class": {
+        "defect_a": 22,
+        "defect_b": 9,
+        "defect_c": 87,
+        "defect_d": 37
+      }
+    },
+    {
+      "epoch": 5,
+      "train_online_loss": 0.5081050684054692,
+      "train_eval_loss": 0.5029760698477427,
+      "val_eval_loss": 0.5038100361824036,
+      "generalization_gap": 0.0008339663346609294,
+      "learning_rate_last_step": 0.00011662185990655287,
+      "foreground_dice": 0.19617031388677178,
+      "false_positive_score": 0.983812766886646,
+      "empty_accuracy": 0.7714285714285715,
+      "official_score": 0.4112246302409266,
+      "empty_false_alarm_rate": 0.22857142857142854,
+      "predicted_positive_pixels_per_class": {
+        "defect_a": 0,
+        "defect_b": 0,
+        "defect_c": 2042103,
+        "defect_d": 326963
+      },
+      "positive_gt_pairs_per_class": {
+        "defect_a": 22,
+        "defect_b": 9,
+        "defect_c": 87,
+        "defect_d": 37
+      }
+    },
+    {
+      "epoch": 6,
+      "train_online_loss": 0.48615511109431586,
+      "train_eval_loss": 0.5082920690377554,
+      "val_eval_loss": 0.5126662830511729,
+      "generalization_gap": 0.004374214013417532,
+      "learning_rate_last_step": 5.6476529721189974e-05,
+      "foreground_dice": 0.15577447572997982,
+      "false_positive_score": 0.9769589965062112,
+      "empty_accuracy": 0.8260869565217391,
+      "official_score": 0.3870426279644021,
+      "empty_false_alarm_rate": 0.17391304347826086,
+      "predicted_positive_pixels_per_class": {
+        "defect_a": 0,
+        "defect_b": 0,
+        "defect_c": 3286412,
+        "defect_d": 37111
+      },
+      "positive_gt_pairs_per_class": {
+        "defect_a": 22,
+        "defect_b": 9,
+        "defect_c": 87,
+        "defect_d": 37
+      }
+    }
+  ],
+  "answers": {
+    "lowest_validation_loss_epoch": 5,
+    "highest_official_score_epoch": 5,
+    "highest_official_score": 0.4112246302409266,
+    "epoch6_generalization_gap": 0.004374214013417532,
+    "checkpoint_epoch": 5
+  }
+}
