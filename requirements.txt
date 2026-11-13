@@ -1,6 +1,11 @@
-torch==2.8.0
-torchvision==0.23.0
-segmentation-models-pytorch==0.5.0
+torch>=2.2
+torchvision>=0.17
+segmentation-models-pytorch>=0.3.3
+opencv-python>=4.8
+numpy>=1.26
 pandas>=2.2
-numpy>=2.0
+matplotlib>=3.8
+scikit-learn>=1.4
 Pillow>=10.0
+tqdm>=4.66
+wandb>=0.18
