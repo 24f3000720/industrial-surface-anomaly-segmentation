@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SurfaceGuard AI - Steel Defect Segmentation</title>
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 960px; margin: 32px auto; padding: 0 16px; background: #0f172a; color: #e2e8f0; }
+    h1 { margin-bottom: 4px; }
+    .sub { color: #94a3b8; margin-bottom: 20px; }
+    .card { background: #1e293b; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+    select, input[type=file], button { padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; }
+    button { background: #2563eb; border: none; cursor: pointer; font-weight: 600; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    canvas { width: 100%; height: auto; border-radius: 8px; border: 1px solid #334155; background: #020617; margin-top: 8px; }
+    .label { font-size: 13px; color: #94a3b8; margin-top: 12px; }
+    ul { line-height: 1.7; padding-left: 20px; }
+  </style>
+</head>
+<body>
+  <h1>SurfaceGuard AI: Industrial Defect Segmentation</h1>
+  <p class="sub">Runs PyTorch-trained ONNX models directly in the browser on Hugging Face Static Spaces (native 800 x 128 resolution).</p>
+
+  <div class="card controls">
+    <label>Model:
+      <select id="modelSelect">
+        <option value="models/advanced_fpn.onnx">Advanced FPN (EfficientNet-B0)</option>
+        <option value="models/pretrained_unet.onnx">Pretrained U-Net (ResNet-34)</option>
+        <option value="models/scratch_unet.onnx">Scratch U-Net</option>
+      </select>
+    </label>
+    <label>Threshold: <span id="threshVal">0.50</span>
+      <input id="threshSlider" type="range" min="0.30" max="0.70" step="0.05" value="0.50" />
+    </label>
+    <input id="imgInput" type="file" accept="image/*" />
+    <button id="runBtn" disabled>Run Segmentation</button>
+  </div>
+
+  <div class="card">
+    <div id="status">Upload a steel strip image (.jpg / .png) to begin.</div>
+    <div class="label">Input Strip (800 x 128)</div>
+    <canvas id="inputCanvas" width="800" height="128"></canvas>
+    <div class="label">Predicted Defect Overlay (Red=A, Yellow=B, Green=C, Blue=D)</div>
+    <canvas id="outputCanvas" width="800" height="128"></canvas>
+    <ul id="summary"></ul>
+  </div>
+
+  <script>
+    const W = 800, H = 128;
+    const MEAN = [0.485, 0.456, 0.406], STD = [0.229, 0.224, 0.225];
+    const CLASSES = ["Defect A (Pitting)", "Defect B (Scratches)", "Defect C (Scale)", "Defect D (Damage)"];
+    const COLORS = [[255, 50, 50], [255, 200, 0], [50, 255, 50], [50, 150, 255]];
+    const MIN_AREAS = [200, 200, 400, 400];
+
+    let sessions = {}, loadedImage = null;
+    const inCtx = document.getElementById("inputCanvas").getContext("2d");
+    const outCtx = document.getElementById("outputCanvas").getContext("2d");
+    const statusEl = document.getElementById("status");
+    const runBtn = document.getElementById("runBtn");
+    const threshSlider = document.getElementById("threshSlider");
+
+    threshSlider.oninput = () => { document.getElementById("threshVal").textContent = Number(threshSlider.value).toFixed(2); };
+
+    document.getElementById("imgInput").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        loadedImage = img;
+        inCtx.drawImage(img, 0, 0, W, H);
+        outCtx.drawImage(img, 0, 0, W, H);
+        runBtn.disabled = false;
+        statusEl.textContent = "Image loaded. Click 'Run Segmentation'.";
+      };
+      img.src = URL.createObjectURL(file);
+    };
+
+    runBtn.onclick = async () => {
+      if (!loadedImage) return;
+      const modelUrl = document.getElementById("modelSelect").value;
+      const thresh = parseFloat(threshSlider.value);
+      runBtn.disabled = true;
+      try {
+        if (!sessions[modelUrl]) {
+          statusEl.textContent = "Loading ONNX model in browser...";
+          sessions[modelUrl] = await ort.InferenceSession.create(modelUrl);
+        }
+        statusEl.textContent = "Running inference...";
+        inCtx.drawImage(loadedImage, 0, 0, W, H);
+        const imgData = inCtx.getImageData(0, 0, W, H);
+        const px = imgData.data;
+        const n = W * H;
+        const tensorData = new Float32Array(3 * n);
+
+        for (let i = 0; i < n; i++) {
+          tensorData[i] = (px[i * 4] / 255.0 - MEAN[0]) / STD[0];
+          tensorData[n + i] = (px[i * 4 + 1] / 255.0 - MEAN[1]) / STD[1];
+          tensorData[2 * n + i] = (px[i * 4 + 2] / 255.0 - MEAN[2]) / STD[2];
+        }
+
+        const inputTensor = new ort.Tensor("float32", tensorData, [1, 3, H, W]);
+        const outputs = await sessions[modelUrl].run({ input: inputTensor });
+        const logits = outputs.logits.data;
+
+        const outImg = inCtx.getImageData(0, 0, W, H);
+        const outPx = outImg.data;
+        const summaryEl = document.getElementById("summary");
+        summaryEl.innerHTML = "";
+        let anyFound = false;
+
+        for (let c = 0; c < 4; c++) {
+          let count = 0;
+          const offset = c * n;
+          for (let i = 0; i < n; i++) {
+            const prob = 1.0 / (1.0 + Math.exp(-logits[offset + i]));
+            if (prob > thresh) count++;
+          }
+          const li = document.createElement("li");
+          if (count >= MIN_AREAS[c]) {
+            anyFound = true;
+            const [r, g, b] = COLORS[c];
+            for (let i = 0; i < n; i++) {
+              const prob = 1.0 / (1.0 + Math.exp(-logits[offset + i]));
+              if (prob > thresh) {
+                outPx[i * 4] = Math.round(0.5 * outPx[i * 4] + 0.5 * r);
+                outPx[i * 4 + 1] = Math.round(0.5 * outPx[i * 4 + 1] + 0.5 * g);
+                outPx[i * 4 + 2] = Math.round(0.5 * outPx[i * 4 + 2] + 0.5 * b);
+              }
+            }
+            li.textContent = `${CLASSES[c]}: Detected (${count} px, ${(count / n * 100).toFixed(2)}%)`;
+          } else {
+            li.textContent = `${CLASSES[c]}: Clean`;
+          }
+          summaryEl.appendChild(li);
+        }
+        outCtx.putImageData(outImg, 0, 0);
+        statusEl.textContent = anyFound ? "Status: Surface Anomalies Detected" : "Status: Surface Clean";
+      } catch (err) {
+        statusEl.textContent = "Error: " + err.message;
+      }
+      runBtn.disabled = false;
+    };
+  </script>
+</body>
+</html>
